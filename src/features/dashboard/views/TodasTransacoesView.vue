@@ -53,6 +53,42 @@ function formatDate(dateStr: string): string {
   return dateStr;
 }
 
+// A API pode enviar o horário em `hora` ou junto com a data ISO. Quando a data
+// tem fuso horário, Date converte o instante para o fuso local do usuário.
+function transactionTime(t: TransacaoApiItem): string {
+  const time = t.hora?.trim() || '';
+  if (time) {
+    const match = time.match(/^(\d{1,2}:\d{2})(?::\d{2})?/);
+    if (match) return match[1].padStart(5, '0');
+  }
+
+  if (t.data.includes('T')) {
+    const parsed = new Date(t.data);
+    if (!Number.isNaN(parsed.getTime())) {
+      return new Intl.DateTimeFormat('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }).format(parsed);
+    }
+  }
+
+  return '—';
+}
+
+function transactionDay(t: TransacaoApiItem): string {
+  if (t.data.includes('T')) {
+    const parsed = new Date(t.data);
+    if (!Number.isNaN(parsed.getTime())) {
+      const year = parsed.getFullYear();
+      const month = String(parsed.getMonth() + 1).padStart(2, '0');
+      const day = String(parsed.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+  }
+  return t.data.split('T')[0];
+}
+
 function isPositive(t: TransacaoApiItem): boolean {
   return (t.valor || 0) > 0;
 }
@@ -136,11 +172,11 @@ const transacoesFiltradas = computed(() => {
     if (selectedPeriod.value !== 'Personalizado') {
       const [monthName, year] = selectedPeriod.value.split(' ');
       const month = months[monthName];
-      if (month && year && !t.data.startsWith(`${year}-${month}`)) {
+      if (month && year && !transactionDay(t).startsWith(`${year}-${month}`)) {
         return false;
       }
     } else if (customPeriod.value.start && customPeriod.value.end) {
-      const transactionDate = t.data.split('T')[0];
+      const transactionDate = transactionDay(t);
       if (transactionDate < customPeriod.value.start || transactionDate > customPeriod.value.end) {
         return false;
       }
@@ -167,7 +203,7 @@ const transacoesAgrupadas = computed(() => {
   const grupos: Record<string, { itens: TransacaoApiItem[]; totalEntradas: number; totalSaidas: number }> = {};
 
   transacoesFiltradas.value.forEach(t => {
-    const key = t.data || 'Outros';
+    const key = transactionDay(t) || 'Outros';
     if (!grupos[key]) {
       grupos[key] = { itens: [], totalEntradas: 0, totalSaidas: 0 };
     }
@@ -356,7 +392,7 @@ onMounted(async () => {
                 <span :class="['font-bold text-xs block', isPositive(t) ? 'text-emerald-600' : 'text-gray-900']">
                   {{ isPositive(t) ? '+ ' : '- ' }}{{ formatCurrency(t.valor) }}
                 </span>
-                <span class="text-[10px] text-gray-400 block mt-1">{{ t.hora || '12:00' }}</span>
+                <span class="text-[10px] text-gray-400 block mt-1">{{ transactionTime(t) }}</span>
               </div>
             </div>
           </div>
