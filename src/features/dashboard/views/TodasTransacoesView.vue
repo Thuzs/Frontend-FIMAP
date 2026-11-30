@@ -89,7 +89,27 @@ function transactionDay(t: TransacaoApiItem): string {
   return t.data.split('T')[0];
 }
 
+function normalized(value: string | undefined): string {
+  return (value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
+function isCreditCardTransaction(t: TransacaoApiItem): boolean {
+  const metadata = normalized(`${t.conta ?? ''} ${t.formaPagamento ?? ''} ${t.tipoPagamentoTag ?? ''}`)
+  return metadata.includes('cartao') || metadata.includes('credit card') || metadata.includes('credito')
+}
+
+function isDuplicateCardBillPayment(t: TransacaoApiItem): boolean {
+  if ((t.valor || 0) <= 0 || !isCreditCardTransaction(t)) return false
+  const description = normalized(t.descricao)
+  const metadata = normalized(`${t.categoria ?? ''} ${t.tipoPagamentoTag ?? ''}`)
+  return /(pagamento|payment|transfer|transferencia)/.test(description) && /(fatura|cartao|credit card)/.test(`${description} ${metadata}`)
+}
+
 function isPositive(t: TransacaoApiItem): boolean {
+  if (isCreditCardTransaction(t)) return /estorno|reembolso|refund|cashback/i.test(t.descricao)
+  const type = normalized(t.tipo)
+  if (type === 'entrada' || type === 'receita') return true
+  if (type === 'saida' || type === 'despesa') return false
   return (t.valor || 0) > 0;
 }
 
@@ -160,6 +180,10 @@ watch(selectedAccount, (newVal) => {
 // Filtra transações apenas por busca, tipo e período
 const transacoesFiltradas = computed(() => {
   return transacoes.value.filter(t => {
+    // A API também lista o crédito de quitação na conta do cartão; a saída na conta bancária
+    // já é o lançamento correto e evita somar o pagamento duas vezes.
+    if (isDuplicateCardBillPayment(t)) return false
+
     const entrada = isPositive(t);
     
     if (filterType.value === 'ENTRADAS' && !entrada) return false;
@@ -195,7 +219,7 @@ const totalEntradas = computed(() => {
 const totalSaidas = computed(() => {
   return transacoesFiltradas.value
     .filter(t => !isPositive(t))
-    .reduce((acc, curr) => acc + (curr.valor || 0), 0);
+    .reduce((acc, curr) => acc + Math.abs(curr.valor || 0), 0);
 });
 
 // Agrupamento por data para exibição correta
@@ -212,7 +236,7 @@ const transacoesAgrupadas = computed(() => {
     if (isPositive(t)) {
       grupos[key].totalEntradas += t.valor;
     } else {
-      grupos[key].totalSaidas += t.valor;
+      grupos[key].totalSaidas += Math.abs(t.valor);
     }
   });
 
@@ -339,8 +363,8 @@ onMounted(async () => {
 
           <div class="bg-black text-white p-3 rounded-xl">
             <span class="text-xs text-gray-400 block">Líquido</span>
-            <span :class="['text-sm font-bold', (totalEntradas + totalSaidas) >= 0 ? 'text-emerald-400' : 'text-rose-400']">
-              {{ (totalEntradas + totalSaidas) >= 0 ? '+' : '' }} {{ formatCurrency(totalEntradas + totalSaidas) }}
+            <span :class="['text-sm font-bold', (totalEntradas - totalSaidas) >= 0 ? 'text-emerald-400' : 'text-rose-400']">
+              {{ (totalEntradas - totalSaidas) >= 0 ? '+' : '-' }} {{ formatCurrency(totalEntradas - totalSaidas) }}
             </span>
           </div>
         </div>

@@ -163,7 +163,7 @@ export function detalheLancamento(lancamento: LancamentoExtrato): string {
 
 export function valorLancamento(lancamento: LancamentoExtrato): string {
   const valor = formatarMoeda(lancamento.valor)
-  return lancamento.tipo === 'pagamento' ? `- ${valor}` : valor
+  return `- ${valor}`
 }
 
 function normalizar(texto: string): string {

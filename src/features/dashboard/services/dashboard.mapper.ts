@@ -164,11 +164,30 @@ function buildCore(api: ResumoFinanceiroApi): CoreItem[] {
 
 // ---- Transações ----------------------------------------------------------------------------
 
-function buildTransaction(api: TransacaoApi): DashboardTransaction {
+function normalizeTransactionText(value: string | null | undefined): string {
+  return (value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
+function isCreditCardAccount(name: string | null | undefined): boolean {
+  const account = normalizeTransactionText(name)
+  return account.includes('cartao') || account.includes('credit card')
+}
+
+function isCardBillPayment(description: string, category: string | null | undefined): boolean {
+  const text = `${normalizeTransactionText(description)} ${normalizeTransactionText(category)}`
+  return /(pagamento|payment|transfer|transferencia)/.test(text) && /(fatura|cartao|credit card)/.test(text)
+}
+
+function buildTransaction(api: TransacaoApi): DashboardTransaction | null {
   const value = num(api.valor)
   // O sinal do valor define o sentido. `tipo` (DEBIT/CREDIT) não serve: uma compra no cartão
   // chega como CREDIT com valor negativo. Só se o valor for 0 usamos o tipo como desempate.
-  const isIncome = value !== 0 ? value > 0 : api.tipo.toUpperCase() === 'CREDIT'
+  const creditCardAccount = isCreditCardAccount(api.contaNome)
+  if (creditCardAccount && value > 0 && isCardBillPayment(api.descricao, api.categoria)) return null
+
+  const isIncome = creditCardAccount
+    ? value < 0 && /estorno|reembolso|refund|cashback/i.test(api.descricao)
+    : value !== 0 ? value > 0 : api.tipo.toUpperCase() === 'CREDIT'
 
   const account = [api.instituicao?.trim(), api.contaNome?.trim()].filter(Boolean).join(' · ')
 
@@ -215,7 +234,7 @@ export function buildOverview(api: ResumoFinanceiroApi): DashboardOverview {
     updating: Boolean(api.atualizando),
     summary: buildSummary(api),
     core: buildCore(api),
-    transactions: (api.ultimasTransacoes ?? []).map(buildTransaction),
+    transactions: (api.ultimasTransacoes ?? []).map(buildTransaction).filter((item): item is DashboardTransaction => item !== null),
     evolution: buildEvolution(api),
   }
 }

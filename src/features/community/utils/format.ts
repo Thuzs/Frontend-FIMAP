@@ -55,15 +55,48 @@ export interface PostContentParts {
   media: ConteudoItem[]
 }
 
+/** Extrai URLs de imagens mesmo quando a API as devolve no conteúdo de texto. */
+function extractImagesFromText(value: string): { text: string; images: string[] } {
+  const images: string[] = []
+  const text = value.replace(/\[[^\]]*\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<>"')\]]+/gi, (match, markdownUrl: string | undefined) => {
+    const candidate = (markdownUrl ?? match).replace(/[.,!?]+$/, '')
+    try {
+      const url = new URL(candidate)
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return match
+
+      // Serviços de imagem podem omitir a extensão (ex.: images.unsplash.com).
+      const isImage = /\.(?:avif|gif|jpe?g|png|webp|svg|bmp)$/i.test(url.pathname)
+        || /(^|\.)images\.unsplash\.com$/i.test(url.hostname)
+      if (isImage) {
+        images.push(url.href)
+        return ''
+      }
+    } catch {
+      // Mantém URLs que não puderam ser interpretadas como links de imagem.
+    }
+
+    return match
+  }).replace(/[ \t]+\n+/g, '\n').trim()
+
+  return { text, images }
+}
+
 /** Separa o array `conteudo` em texto corrido e mídias (fotos/vídeos), mantendo a ordem. */
 export function splitContent(conteudo: ConteudoItem[]): PostContentParts {
-  const text = conteudo
-    .filter((item) => item.tipo === 'texto')
-    .map((item) => item.valor.trim())
-    .filter(Boolean)
-    .join('\n\n')
+  const textItems: string[] = []
+  const media: ConteudoItem[] = []
 
-  const media = conteudo.filter((item) => item.tipo === 'foto' || item.tipo === 'video')
+  for (const item of conteudo) {
+    if (item.tipo === 'texto') {
+      const extracted = extractImagesFromText(item.valor)
+      if (extracted.text) textItems.push(extracted.text)
+      media.push(...extracted.images.map((url) => ({ tipo: 'foto' as const, valor: url })))
+    } else {
+      media.push(item)
+    }
+  }
+
+  const text = textItems.join('\n\n')
 
   return { text, media }
 }

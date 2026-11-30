@@ -85,7 +85,7 @@ function hora(t: TransacaoCartao): string | null {
               <p
                 class="text-sm font-semibold text-neutral-900"
               >
-                {{ t.tipo === 'CREDITO' ? '− ' : '' }}{{ formatarMoeda(t.valor) }}
+                − {{ formatarMoeda(t.valor) }}
               </p>
               <p v-if="hora(t)" class="text-xs text-neutral-400">{{ hora(t) }}</p>
             </div>

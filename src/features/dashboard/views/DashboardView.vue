@@ -24,6 +24,7 @@ const router = useRouter()
 const auth = useAuthStore()
 const connection = useConnectionStore()
 const { hidden, toggle } = useHiddenValues()
+const firstName = computed(() => auth.usuario?.nome?.trim().split(/\s+/)[0] || null)
 
 const status = ref<'loading' | 'syncing' | 'ready' | 'error'>('loading')
 const errorMessage = ref('')
@@ -152,7 +153,7 @@ onBeforeUnmount(() => clearTimeout(pollTimer))
     <header class="mb-8 flex items-start justify-between gap-4">
       <div>
         <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
-          Olá, {{ auth.usuario?.nome_exibicao ?? 'bem-vindo(a)' }}
+          Olá, {{ firstName ?? 'bem-vindo(a)' }}
         </h1>
         <p class="mt-1 text-sm text-neutral-500">Seu panorama consolidado</p>
       </div>
