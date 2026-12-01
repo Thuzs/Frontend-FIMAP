@@ -20,7 +20,6 @@ export const connectionGuard: NavigationGuard = async (to) => {
     try {
       await connection.load()
     } catch (error) {
-      console.error('ConnectionGuard - Erro ao carregar conexões:', error)
       return true
     }
   }

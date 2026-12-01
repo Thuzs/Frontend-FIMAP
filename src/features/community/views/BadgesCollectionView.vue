@@ -63,7 +63,6 @@ async function carregar() {
     totalDisponiveis.value = todasBadges.value.length
     emProgresso.value = Array.isArray(progresso) ? progresso : []
   } catch (e) {
-    console.error('Erro ao carregar coleção de badges:', e)
     erro.value = 'Não foi possível carregar suas badges agora. Tente novamente em instantes.'
   } finally {
     carregando.value = false

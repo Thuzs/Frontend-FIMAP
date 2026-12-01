@@ -88,7 +88,6 @@ function mapInstallment(
 export function mapLoanDetail(data: LoanDetailApiResponse): LoanDetail | null {
   if (!data.emprestimo) return null
 
-  console.log('DEBUG: mapLoanDetail data:', data)
 
   const loan = mapLoan(data.emprestimo)
   const totalParcelas = data.totalParcelas ?? data.resumo?.totalParcelas ?? loan.totalParcelas

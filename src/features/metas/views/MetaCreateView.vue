@@ -111,7 +111,6 @@ async function confirmar() {
     }
     // Loga sempre, mesmo pra campo que não tem <p v-if="erros.algumCampo"> no template —
     // assim dá pra ver no console se "não acontece nada" é validação falhando sem feedback visual.
-    console.warn('Formulário de meta não passou na validação:', erros.value)
     return
   }
 
@@ -141,7 +140,6 @@ async function confirmar() {
 
     router.push({ name: 'metas' })
   } catch (e) {
-    console.error('Erro ao criar meta:', e)
     erroGeral.value = 'Não foi possível criar a meta agora. Tente novamente.'
   } finally {
     enviando.value = false

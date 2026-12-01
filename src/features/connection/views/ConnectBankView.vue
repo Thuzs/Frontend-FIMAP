@@ -61,7 +61,6 @@ async function saveItem(itemId: string, consentId: string, nomeInstituicao: stri
 
     
   } catch (error) {
-    console.error('ConnectBankView - Erro ao salvar conexão:', error)
     pendingItemId.value = itemId
     pendingConsentId.value = consentId
     pendingNomeInstituicao.value = nomeInstituicao
@@ -100,7 +99,6 @@ async function onConnect() {
 
           void saveItem(item.id, consentId, nomeInstituicao)
             .catch((error) => {
-              console.error('Erro inesperado ao salvar conexão:', error)
             })
       },
       onError: () => {

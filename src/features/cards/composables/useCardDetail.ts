@@ -79,7 +79,6 @@ export function useCardDetail(cartaoId: MaybeRefOrGetter<string | null | undefin
     const cartao = cardsStore.getById(id)
     const itemId = cartao?.itemId
     if (!itemId) {
-       console.error('ItemId não encontrado para o cartão:', id);
        return;
     }
 

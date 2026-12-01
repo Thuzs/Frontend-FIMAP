@@ -122,7 +122,6 @@ async function carregar(username: string) {
       seguindo.value = await jaSegue(auth.usuario.id, dadosPerfil.id)
     }
   } catch (e) {
-    console.error('Erro ao carregar perfil público:', e)
     erro.value = 'Não foi possível carregar esse perfil agora. Tente novamente em instantes.'
   } finally {
     carregandoPerfil.value = false
@@ -166,7 +165,6 @@ async function solicitar(tipo: TipoSolicitacao) {
     await solicitarAcesso(auth.usuario.id, perfil.value.id, tipo)
     estadoSolicitacao.value = 'pendente'
   } catch (e) {
-    console.error('Erro ao enviar solicitação:', e)
     erroSolicitacao.value = 'Não foi possível enviar a solicitação. Tente novamente.'
   } finally {
     solicitando.value = false
@@ -181,7 +179,6 @@ async function cancelar() {
     await cancelarSolicitacao(auth.usuario.id, perfil.value.id)
     estadoSolicitacao.value = 'nenhuma'
   } catch (e) {
-    console.error('Erro ao cancelar solicitação:', e)
     erroSolicitacao.value = 'Não foi possível cancelar a solicitação. Tente novamente.'
   } finally {
     solicitando.value = false
@@ -203,7 +200,6 @@ async function confirmarBloqueio() {
     confirmandoBloqueio.value = false
     router.back()
   } catch (e) {
-    console.error('Erro ao bloquear usuário:', e)
     erroBloqueio.value = 'Não foi possível bloquear agora. Tente novamente.'
   } finally {
     bloqueando.value = false

@@ -48,7 +48,6 @@ async function carregar(username: string) {
     badges.value = Array.isArray(badgesUsuario) ? badgesUsuario : []
     totalDisponiveis.value = Array.isArray(todasBadges) ? todasBadges.length : 0
   } catch (e) {
-    console.error('Erro ao carregar badges do usuário:', e)
     erro.value = 'Não foi possível carregar essas badges agora. Tente novamente em instantes.'
   } finally {
     carregando.value = false

@@ -26,7 +26,6 @@ async function carregar() {
     const lista = await listarSolicitacoesRecebidas(idUsuario.value)
     solicitacoes.value = Array.isArray(lista) ? lista : []
   } catch (e) {
-    console.error('Erro ao carregar solicitações:', e)
     erro.value = 'Não foi possível carregar as solicitações agora. Tente novamente em instantes.'
   } finally {
     carregando.value = false
@@ -44,7 +43,6 @@ async function responder(solicitacao: SolicitacaoRecebida, decisao: 'aceitar' | 
   try {
     await responderSolicitacao(idUsuario.value, solicitacao.id, decisao)
   } catch (e) {
-    console.error('Erro ao responder solicitação:', e)
     solicitacoes.value = anterior
     erroAcao.value = 'Não foi possível responder agora. Tente novamente.'
   } finally {

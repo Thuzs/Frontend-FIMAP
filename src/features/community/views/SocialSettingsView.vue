@@ -79,7 +79,6 @@ async function carregar() {
     resumo.value = resumoSocial.status === 'fulfilled' ? resumoSocial.value : null
     totalDestaques.value = destaques.status === 'fulfilled' ? destaques.value.length : 0
   } catch (e) {
-    console.error('Erro ao carregar configurações sociais:', e)
     erro.value = 'Não foi possível carregar suas configurações agora. Tente novamente em instantes.'
   } finally {
     carregando.value = false
@@ -97,7 +96,6 @@ async function alterar<K extends keyof ConfiguracoesSociais>(campo: K, valor: Co
   try {
     await atualizarConfiguracoesSociais(idUsuario.value, { [campo]: valor })
   } catch (e) {
-    console.error(`Erro ao salvar "${campo}":`, e)
     config.value = { ...config.value, [campo]: anterior }
     erroAcao.value = 'Não foi possível salvar essa alteração. Tente novamente.'
   } finally {
@@ -119,7 +117,6 @@ async function confirmarDesativacao() {
     confirmandoDesativar.value = false
     router.replace({ name: 'dashboard' })
   } catch (e) {
-    console.error('Erro ao desativar perfil social:', e)
     confirmandoDesativar.value = false
     erroAcao.value = 'Não foi possível desativar o perfil agora. Tente novamente.'
   } finally {

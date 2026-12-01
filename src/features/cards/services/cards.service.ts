@@ -51,9 +51,7 @@ export const cardsService = {
   },
 
   async listAll(itemIds: string[], signal?: AbortSignal): Promise<ResultadoApi<Cartao[]>> {
-    console.log('listAll itemIds type:', typeof itemIds, 'is Array:', Array.isArray(itemIds), 'Value:', itemIds);
     if (!Array.isArray(itemIds)) {
-       console.error('listAll: itemIds is not an array!', itemIds);
        return { atualizando: false, dados: [] };
     }
     const responses = await Promise.all(itemIds.map((itemId) => this.list(itemId, signal)))

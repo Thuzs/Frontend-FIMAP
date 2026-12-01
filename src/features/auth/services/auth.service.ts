@@ -85,9 +85,7 @@ export const authService = {
   async getUserIdByEmail(email: string): Promise<number> {
     const url = `${BASE}/usuario/email/${email}`
     
-    console.log('GET URL:', url)
     const { data } = await publicHttp.get<{ id_usuario: number, usuario?: { id: number } }>(url)
-    console.log('Response data:', data)
     
     // A API retorna o id dentro de data.usuario.id, não diretamente em data.id_usuario
     const idUsuario = data.id_usuario ?? data.usuario?.id
@@ -104,7 +102,6 @@ export const authService = {
    */
   async forgotPassword(idUsuario: number): Promise<ForgotPasswordResponse> {
     const { data } = await publicHttp.post<ForgotPasswordResponse>(`${BASE}/codigo-otp/senha/${idUsuario}`)
-    console.log(data)
     return data
   },
 

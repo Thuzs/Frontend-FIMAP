@@ -30,8 +30,7 @@ onBeforeRouteLeave(async () => {
   if (!isVerified.value) {
     try {
       await authService.deleteUsuario(idUsuario)
-    } catch (error) {
-      console.error('Falha ao deletar usuário:', error)
+    } catch {
     }
   }
 })

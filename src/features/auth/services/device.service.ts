@@ -119,7 +119,6 @@ function gerarIdentificadorDispositivo(): string {
   try {
     localStorage.setItem(STORAGE_KEY, deviceId)
   } catch (e) {
-    console.warn('Não foi possível salvar o identificador do dispositivo:', e)
   }
   
   return deviceId

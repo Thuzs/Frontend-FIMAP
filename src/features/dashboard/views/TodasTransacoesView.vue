@@ -148,7 +148,6 @@ async function carregarTransacoes(itemId: string | number) {
               allTransacoes.push(...res.transacoes);
             }
           } catch (e) {
-            console.error(`Erro ao buscar transações para ${id}:`, e);
           }
         }
       }

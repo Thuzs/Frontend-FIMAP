@@ -79,15 +79,12 @@ export function getErrorMessage(error: unknown, fallback: string): string {
   if (axios.isAxiosError(error)) {
     // Sem `response`: API fora do ar, URL errada (VITE_API_URL), CORS ou timeout.
     if (!error.response) {
-      console.error('[simulador] sem resposta da API:', error.code, error.config?.url)
       return 'Não foi possível conectar ao servidor. Verifique se a API está no ar.'
     }
     const { status, data } = error.response
-    console.error('[simulador] erro HTTP', status, error.config?.method, error.config?.url, data)
     const mensagem = (data as { mensagem?: unknown } | undefined)?.mensagem
     return typeof mensagem === 'string' && mensagem ? mensagem : `${fallback} (HTTP ${status})`
   }
   // Erro de código (ex.: usuário não carregado no store) — não é da API.
-  console.error('[simulador] erro inesperado:', error)
   return toApiError(error).mensagem || fallback
 }

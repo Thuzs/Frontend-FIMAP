@@ -88,7 +88,6 @@ async function carregarPerfil() {
     totalBadgesDisponiveis.value = Array.isArray(todasBadges) ? todasBadges.length : 0
     idsDestaque.value = Array.isArray(destaques) ? destaques : []
   } catch (e) {
-    console.error('Erro ao carregar perfil:', e)
     erroPerfil.value = 'Não foi possível carregar seu perfil agora. Tente novamente em instantes.'
   } finally {
     carregandoPerfil.value = false
@@ -112,7 +111,6 @@ async function carregarAba(aba: AbaPerfil) {
       salvos.value = Array.isArray(resultado) ? resultado : []
     }
   } catch (e) {
-    console.error(`Erro ao carregar aba "${aba}":`, e)
     erroAba.value = 'Não foi possível carregar essa aba agora.'
   } finally {
     carregandoAba.value = false
@@ -142,7 +140,6 @@ async function carregarContagensAbas() {
 
   resultados.forEach((resultado, index) => {
     if (resultado.status === 'rejected') {
-      console.error(`Erro ao carregar contagem da aba ${['respostas', 'salvos'][index]}:`, resultado.reason)
     }
   })
 }

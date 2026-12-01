@@ -27,7 +27,6 @@ onMounted(async () => {
 
 const deleteConnection = async () => {
   if (!connectionId.value) {
-    console.error('ID da conexão não encontrado para esta instituição')
     return
   }
   
@@ -39,7 +38,6 @@ const deleteConnection = async () => {
       await connectionService.deleteConexoes(userId, connectionId.value)
       emit('deleted')
     } catch (error) {
-      console.error('Erro ao deletar conexão:', error)
       alert('Erro ao remover a conexão.')
     }
   }

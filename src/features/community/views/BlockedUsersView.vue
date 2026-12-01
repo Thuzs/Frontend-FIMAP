@@ -22,7 +22,6 @@ async function carregar() {
     const lista = await listarBloqueados(idUsuario.value)
     bloqueados.value = Array.isArray(lista) ? lista : []
   } catch (e) {
-    console.error('Erro ao carregar usuários bloqueados:', e)
     erro.value = 'Não foi possível carregar a lista agora. Tente novamente em instantes.'
   } finally {
     carregando.value = false
@@ -40,7 +39,6 @@ async function desbloquear(usuario: UsuarioBloqueado) {
   try {
     await desbloquearUsuario(idUsuario.value, usuario.id_usuario)
   } catch (e) {
-    console.error('Erro ao desbloquear:', e)
     bloqueados.value = anterior
     erroAcao.value = 'Não foi possível desbloquear agora. Tente novamente.'
   } finally {
